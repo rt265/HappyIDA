@@ -1,4 +1,5 @@
 # HappyIDA
+
 Make your IDA Happy will also make you Happy!
 
 HappyIDA is an IDAPython plugin that adds a set of convenience utilities to the Hex‑Rays decompiler. It offers multiple functionalities:
@@ -13,27 +14,28 @@ HappyIDA is an IDAPython plugin that adds a set of convenience utilities to the 
 - **Address helpers** – copy RVA and file offset, jump to clipboard EA / FO, and jump with a different image base without rebasing the database.
 - **Format string scan** – detect non-constant format arguments passed to printf-family sinks.
 
+> [!NOTE]
+> This is a fork from [HappyIDA/HappyIDA](https://github.com/HappyIDA/HappyIDA). I port functions from [LazyIDA](https://github.com/rt265/LazyIDA) to this plugin.
+
 ## Installation
 
 ### Prerequisites
 
-IDA Pro 9.0 or later (with Hex‑Rays support).
+IDA Pro 9.5 or later (with Hex‑Rays support). I replaced deprecated APIs in IDA 9.5 and didn't test on older versions, so it may break :(
 
-### Method 1: Using hcli (Recommended)
+> [!NOTE]
+> You can't use HCLI to install my fork version. `ida-plugin.json` is and may not be updated because I don't want to affect [the upstream project](https://github.com/HappyIDA/HappyIDA).
 
-Install using Hex-Rays official plugin manager:
-
-```bash
-hcli plugin install HappyIDA
-```
-
-This will automatically download and install the plugin to your IDA plugins directory.
-
-### Method 2: Manual Installation
+### Manual Installation
 
 1. Install the Python dependency: `pip install ida-settings`
-2. Clone this repo directly to IDA Pro plugins directory (usually `~/.idapro/plugins/`)
-3. Restart IDA
+2. Clone this repository into your IDA plugins directory. Usually it's:
+
+- Windows: `%APPDATA%\Hex-Rays\IDA Pro\plugins\`
+- macOS/Linux: `~/.idapro/plugins/`
+
+3. Restart IDA.
+4. If you find `[HappyIDA] Plugin initialized` in Output window, you are all set :)
 
 ## Configuration
 
@@ -217,4 +219,4 @@ Special thanks to [patois](https://github.com/patois) for developing [HRDevHelpe
 
 ## License
 
-Licensed under the GPL license. See LICENSE for details.
+Licensed under the GPLv3 license. See [LICENSE](LICENSE) for details.
