@@ -9,6 +9,9 @@ HappyIDA is an IDAPython plugin that adds a set of convenience utilities to the 
 - **Function navigation** – double‑click on a vtable name to jump or search for the matching function.
 - **Rust string prettifier** – automatically pretty‑prints Rust strings in decompiled pseudocode.
 - **Copy Address** – quickly copy the address of the current line or item to the clipboard.
+- **Data utilities** – dump a selection or item as a string, hex string, C array, or Python list; XOR data; fill with NOPs; paste HEX / BASE64 / ASCII data; dump memory to a file.
+- **Address helpers** – copy RVA and file offset, jump to clipboard EA / FO, and jump with a different image base without rebasing the database.
+- **Format string scan** – detect non-constant format arguments passed to printf-family sinks.
 
 ## Installation
 
@@ -71,6 +74,11 @@ HappyIDA/
     ├─ miscutils.py               # Helpers (logging, type parsing, tags)
     ├─ undoutils.py               # Undo wrappers and status enum
     ├─ actions/                   # UI actions
+    │   ├─ __init__.py
+    │   ├─ dump.py
+    │   ├─ paste_data.py
+    │   ├─ dumper.py
+    │   └─ jumper.py
     └─ modules/                   # Individual feature modules
         ├─ argument_labeler/
         │   ├─ __init__.py
@@ -78,6 +86,8 @@ HappyIDA/
         │   ├─ edit.py
         │   ├─ sync_name.py
         │   └─ sync_type.py
+        ├─ disasm_popup.py
+        ├─ format_scan.py
         ├─ func_navigate.py
         ├─ rust_string.py
         └─ seh/
@@ -91,6 +101,8 @@ HappyIDA/
 | Module | Functionality |
 |--------|----------------|
 | argument_labeler | Adds Swift‑style parameter labels, rename and retype directly at call sites. |
+| disasm_popup | Attaches data utilities to the disassembly and hex dump context menus. |
+| format_scan | Scans printf-family calls for non-constant format strings with Hex-Rays. |
 | func_navigate | Double‑click vtable name → jump or search for matching function. |
 | rust_string | Detects Rust binaries and pretty‑prints string literals in pseudocode view. |
 | seh | Highlights structured exception handling blocks and rebuilds SEH try catch clause in pseudocode view. |
@@ -109,6 +121,16 @@ HappyIDA/
 | Rust String Pretty Print | Rust strings will be correctly printed in Hex‑Rays. |
 | SEH Highlight | SEH blocks are visually highlighted. |
 | Rebuild SEH | Rebuild SEH to reconstruct try/except blocks in pseudocode view. |
+| Dump As | Right-click a selection or item → `Dump/`, then choose string, hex string, C/C++ array, or Python list. Output is copied to the clipboard. |
+| Get Xored Data | Right-click a selection or item → Get xored data. |
+| Fill with NOPs | Select bytes → Fill with NOPs. |
+| Paste Data | Right-click → Paste Data, then apply HEX, BASE64, or ASCII input at the current address. |
+| Lazy Dumper | Right-click → Lazy Dumper. Specify a base and size, then save the bytes to a file. |
+| Lazy Jumper | Right-click → Lazy Jumper. Jump using a different image base without rebasing the database. |
+| Copy RVA | Right-click → Copy RVA. |
+| Copy FO | Shift-W in disassembly, hex dump, or pseudocode. |
+| Goto Clipboard | Shift-G for EA, Ctrl-Shift-G for FO. |
+| Format String Scan | Right-click in disassembly → Scan format string vulnerabilities. |
 
 ### Parameter labeling
 
@@ -189,6 +211,7 @@ Double-click a vtable entry or member pointer in pseudocode to jump to the targe
 - [NiNi](https://github.com/terrynini) 
 - [HexRabbit](https://github.com/HexRabbit)
 - [Angelboy](https://github.com/scwuaptx)
+- [LazyIDA](https://github.com/L4ys/LazyIDA) by Lays, P4nda0s, and contributors for the data utilities, address helpers, and format string scanner (MIT).
 
 Special thanks to [patois](https://github.com/patois) for developing [HRDevHelper](https://github.com/patois/HRDevHelper), which was instrumental in the development of the SEH rebuilder feature.
 

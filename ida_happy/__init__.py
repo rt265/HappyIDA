@@ -13,17 +13,35 @@ from .modules import (
     HexraysFuncNavigateHook,
     HexraysRustStringHook,
     HexraysMarkSEHHook,
-    HexraysRebuildSEHHook
+    HexraysRebuildSEHHook,
+    FormatScanAction,
+    DisasmPopupHook,
 )
 from .actions import (
     CopyEAAction,
+    CopyFOAction,
+    GotoClipboardEAAction,
+    GotoClipboardFOAction,
+    CopyRVAAction,
     HexraysCopyNameAction,
     HexraysPasteNameAction,
     HexraysCopyTypeAction,
     HexraysPasteTypeAction,
     HexraysEditTypeAction,
     HexraysCopyEAAction,
+    HexraysCopyFOAction,
+    HexraysGotoClipboardEAAction,
+    HexraysGotoClipboardFOAction,
 )
+from .actions.dump import (
+    DUMP_FORMAT_LABELS,
+    DumpAsAction,
+    XorDataAction,
+    FillNopAction,
+)
+from .actions.paste_data import PasteDataAction
+from .actions.dumper import DumperAction
+from .actions.jumper import JumperAction
 from .miscutils import info, error, parse_type
 
 
@@ -37,12 +55,25 @@ class HappyIDAPlugin(idaapi.plugin_t):
     def init(self):
         self.hexrays_inited = False
         self.hook_manager = None
+        self.disasm_popup_hook = None
         self.registered_actions = []
         self.registered_hx_actions = []
 
         actions = [
             idaapi.action_desc_t(CopyEAAction.ACTION_NAME, "Copy address", CopyEAAction(), "W"),
+            idaapi.action_desc_t(CopyFOAction.ACTION_NAME, "Copy FO", CopyFOAction(), "Shift-W"),
+            idaapi.action_desc_t(GotoClipboardEAAction.ACTION_NAME, "Goto clipboard EA", GotoClipboardEAAction(), "Shift-G"),
+            idaapi.action_desc_t(GotoClipboardFOAction.ACTION_NAME, "Goto clipboard FO", GotoClipboardFOAction(), "Ctrl-Shift-G"),
+            idaapi.action_desc_t(CopyRVAAction.ACTION_NAME, "Copy RVA", CopyRVAAction()),
+            idaapi.action_desc_t(XorDataAction.ACTION_NAME, "Get xored data", XorDataAction()),
+            idaapi.action_desc_t(FillNopAction.ACTION_NAME, "Fill with NOPs", FillNopAction()),
+            idaapi.action_desc_t(PasteDataAction.ACTION_NAME, "Paste Data", PasteDataAction()),
+            idaapi.action_desc_t(DumperAction.ACTION_NAME, "Lazy Dumper", DumperAction()),
+            idaapi.action_desc_t(JumperAction.ACTION_NAME, "Lazy Jumper", JumperAction()),
         ]
+        for index, label in enumerate(DUMP_FORMAT_LABELS):
+            actions.append(idaapi.action_desc_t(DumpAsAction.action_name(index), label, DumpAsAction(index)))
+
         for action in actions:
             idaapi.register_action(action)
             self.registered_actions.append(action.name)
@@ -64,7 +95,11 @@ class HappyIDAPlugin(idaapi.plugin_t):
                 idaapi.action_desc_t(HexraysPasteTypeAction.ACTION_NAME, "Paste type", HexraysPasteTypeAction(), "Ctrl-Alt-V"),
                 idaapi.action_desc_t(HexraysEditTypeAction.ACTION_NAME, "Edit type", HexraysEditTypeAction(), "E"),
                 idaapi.action_desc_t(HexraysCopyEAAction.ACTION_NAME, "Copy address", HexraysCopyEAAction(), "W"),
+                idaapi.action_desc_t(HexraysCopyFOAction.ACTION_NAME, "Copy FO", HexraysCopyFOAction(), "Shift-W"),
+                idaapi.action_desc_t(HexraysGotoClipboardEAAction.ACTION_NAME, "Goto clipboard EA", HexraysGotoClipboardEAAction(), "Shift-G"),
+                idaapi.action_desc_t(HexraysGotoClipboardFOAction.ACTION_NAME, "Goto clipboard FO", HexraysGotoClipboardFOAction(), "Ctrl-Shift-G"),
                 idaapi.action_desc_t(HexraysToggleParamLabelAction.ACTION_NAME, "Toggle parameter label", HexraysToggleParamLabelAction(), "`"),
+                idaapi.action_desc_t(FormatScanAction.ACTION_NAME, "Scan format string vulnerabilities", FormatScanAction()),
             ]
             for action in hx_actions:
                 idaapi.register_action(action)
@@ -95,6 +130,9 @@ class HappyIDAPlugin(idaapi.plugin_t):
 
             self.hexrays_inited = True
 
+        self.disasm_popup_hook = DisasmPopupHook(FormatScanAction.ACTION_NAME if self.hexrays_inited else None)
+        self.disasm_popup_hook.hook()
+
         info('Plugin initialized')
         return idaapi.PLUGIN_KEEP
 
@@ -102,6 +140,9 @@ class HappyIDAPlugin(idaapi.plugin_t):
         pass
 
     def term(self):
+        if self.disasm_popup_hook:
+            self.disasm_popup_hook.unhook()
+
         # Unregister actions
         for action in self.registered_actions:
             idaapi.unregister_action(action)

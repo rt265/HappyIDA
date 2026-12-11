@@ -2,9 +2,10 @@ import idaapi
 import ida_kernwin
 import ida_hexrays
 import ida_typeinf
+import ida_dbg
 import idautils
 import idc
-from ida_happy.miscutils import info, error, parse_type
+from ida_happy.miscutils import info, error, parse_type, is_disasm_or_hexview
 
 try:
     from PySide6.QtWidgets import QApplication
@@ -424,6 +425,163 @@ class HexraysEditTypeAction(idaapi.action_handler_t):
             """
             self.handler.ordinal = ordinal
             idautils.ProcessUiActions(self.menu_action_handler_t.ACTION_NAME)
+
+    def update(self, ctx):
+        if ctx.widget_type == ida_kernwin.BWN_PSEUDOCODE:
+            return idaapi.AST_ENABLE_FOR_WIDGET
+
+        return idaapi.AST_DISABLE_FOR_WIDGET
+
+
+def parse_location(loc, is_fo=False):
+    is_named = False
+    ascii_text = ""
+    try:
+        loc = int(loc, 16)
+        if is_fo:
+            loc = idaapi.get_fileregion_ea(loc)
+    except ValueError:
+        try:
+            ascii_text = loc.encode(encoding="ascii", errors="replace").decode(encoding="ascii").strip()
+            loc = idc.get_name_ea_simple(ascii_text)
+            is_named = True
+        except Exception:
+            return idaapi.BADADDR
+    return loc, is_named, ascii_text
+
+
+def copy_fo():
+    ea = idaapi.get_screen_ea()
+    if ea == idaapi.BADADDR:
+        return
+    fo = idaapi.get_fileregion_offset(ea)
+    if fo != idaapi.BADADDR:
+        copy_to_clip("0x%X" % fo)
+        info("Address 0x%X (FO) has been copied to clipboard" % fo)
+
+
+def goto_clipboard_location(is_fo):
+    loc, is_named, name = parse_location(get_clip_text(), is_fo)
+    if loc == idaapi.BADADDR:
+        return
+    if is_named:
+        info("Goto named location '%s' 0x%X" % (name, loc))
+    elif is_fo:
+        info("Goto location 0x%X (FO)" % idaapi.get_fileregion_offset(loc))
+    else:
+        info("Goto location 0x%X (EA)" % loc)
+    idc.jumpto(loc)
+
+
+def copy_rva():
+    ea = idaapi.get_screen_ea()
+    if ea == idaapi.BADADDR:
+        return
+    if not ida_dbg.is_debugger_on():
+        rva = ea - idaapi.get_imagebase()
+    else:
+        rva = None
+        for mod in idautils.Modules():
+            if mod.base <= ea < mod.base + mod.size:
+                rva = ea - mod.base
+                break
+        if rva is None:
+            error("Current address 0x%X is not in any loaded module" % ea)
+            return
+    info("RVA of 0x%X is 0x%X" % (ea, rva))
+    copy_to_clip("0x%X" % rva)
+
+
+class CopyFOAction(idaapi.action_handler_t):
+    ACTION_NAME = "happyida:copyfo"
+
+    def activate(self, ctx):
+        copy_fo()
+        return 1
+
+    def update(self, ctx):
+        if is_disasm_or_hexview(ctx.widget_type):
+            return idaapi.AST_ENABLE_FOR_WIDGET
+
+        return idaapi.AST_DISABLE_FOR_WIDGET
+
+
+class GotoClipboardEAAction(idaapi.action_handler_t):
+    ACTION_NAME = "happyida:gotoclipea"
+
+    def activate(self, ctx):
+        goto_clipboard_location(False)
+        return 1
+
+    def update(self, ctx):
+        if is_disasm_or_hexview(ctx.widget_type):
+            return idaapi.AST_ENABLE_FOR_WIDGET
+
+        return idaapi.AST_DISABLE_FOR_WIDGET
+
+
+class GotoClipboardFOAction(idaapi.action_handler_t):
+    ACTION_NAME = "happyida:gotoclipfo"
+
+    def activate(self, ctx):
+        goto_clipboard_location(True)
+        return 1
+
+    def update(self, ctx):
+        if is_disasm_or_hexview(ctx.widget_type):
+            return idaapi.AST_ENABLE_FOR_WIDGET
+
+        return idaapi.AST_DISABLE_FOR_WIDGET
+
+
+class CopyRVAAction(idaapi.action_handler_t):
+    ACTION_NAME = "happyida:copy_rva"
+
+    def activate(self, ctx):
+        copy_rva()
+        return 1
+
+    def update(self, ctx):
+        if is_disasm_or_hexview(ctx.widget_type):
+            return idaapi.AST_ENABLE_FOR_WIDGET
+
+        return idaapi.AST_DISABLE_FOR_WIDGET
+
+
+class HexraysCopyFOAction(idaapi.action_handler_t):
+    ACTION_NAME = "happyida:hx_copyfo"
+
+    def activate(self, ctx):
+        copy_fo()
+        return 1
+
+    def update(self, ctx):
+        if ctx.widget_type == ida_kernwin.BWN_PSEUDOCODE:
+            return idaapi.AST_ENABLE_FOR_WIDGET
+
+        return idaapi.AST_DISABLE_FOR_WIDGET
+
+
+class HexraysGotoClipboardEAAction(idaapi.action_handler_t):
+    ACTION_NAME = "happyida:hx_gotoclipea"
+
+    def activate(self, ctx):
+        goto_clipboard_location(False)
+        return 1
+
+    def update(self, ctx):
+        if ctx.widget_type == ida_kernwin.BWN_PSEUDOCODE:
+            return idaapi.AST_ENABLE_FOR_WIDGET
+
+        return idaapi.AST_DISABLE_FOR_WIDGET
+
+
+class HexraysGotoClipboardFOAction(idaapi.action_handler_t):
+    ACTION_NAME = "happyida:hx_gotoclipfo"
+
+    def activate(self, ctx):
+        goto_clipboard_location(True)
+        return 1
 
     def update(self, ctx):
         if ctx.widget_type == ida_kernwin.BWN_PSEUDOCODE:
