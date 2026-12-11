@@ -15,7 +15,7 @@ HappyIDA is an IDAPython plugin that adds a set of convenience utilities to the 
 - **Format string scan** – detect non-constant format arguments passed to printf-family sinks.
 
 > [!NOTE]
-> This is a fork from [HappyIDA/HappyIDA](https://github.com/HappyIDA/HappyIDA). I port functions from [LazyIDA](https://github.com/rt265/LazyIDA) to this plugin.
+> This is a fork from [HappyIDA/HappyIDA](https://github.com/HappyIDA/HappyIDA). I port functions from [LazyIDA](https://github.com/rt265/LazyIDA) to this plugin **using AI**.
 
 ## Installation
 
@@ -23,8 +23,10 @@ HappyIDA is an IDAPython plugin that adds a set of convenience utilities to the 
 
 IDA Pro 9.5 or later (with Hex‑Rays support). I replaced deprecated APIs in IDA 9.5 and didn't test on older versions, so it may break :(
 
+If you use older versions, I think `v1.1.0` may work.
+
 > [!NOTE]
-> You can't use HCLI to install my fork version. `ida-plugin.json` is and may not be updated because I don't want to affect [the upstream project](https://github.com/HappyIDA/HappyIDA).
+> You can't use HCLI to install my fork version. `ida-plugin.json` is and may not be updated because I don't want to affect [the upstream](https://github.com/HappyIDA/HappyIDA). You have to install manually.
 
 ### Manual Installation
 
@@ -223,7 +225,7 @@ Double-click a vtable entry or member pointer in pseudocode to jump to the targe
 - [NiNi](https://github.com/terrynini) 
 - [HexRabbit](https://github.com/HexRabbit)
 - [Angelboy](https://github.com/scwuaptx)
-- [LazyIDA](https://github.com/L4ys/LazyIDA) by Lays, P4nda0s, and contributors for the data utilities, address helpers, and format string scanner (MIT).
+- [LazyIDA](https://github.com/L4ys/LazyIDA) by Lays, P4nda0s, and contributors for the data utilities, address helpers, and format string scanner. LazyIDA is licensed under the MIT License.
 
 Special thanks to [patois](https://github.com/patois) for developing [HRDevHelper](https://github.com/patois/HRDevHelper), which was instrumental in the development of the SEH rebuilder feature.
 
