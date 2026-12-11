@@ -1,5 +1,6 @@
 import idaapi
 import idc
+import ida_funcs
 import ida_hexrays
 import ida_kernwin
 import ida_tryblks
@@ -44,9 +45,10 @@ class HexraysMarkSEHHook(ida_hexrays.Hexrays_Hooks):
         class SEHHookListHandler(idaapi.action_handler_t):
             def activate(self, ctx):
                 ea = idc.get_screen_ea()
-                func = idaapi.get_func(ea)
+                func_info = ida_funcs.func_entry_info_t()
+                ida_funcs.get_func_entry_info(func_info, ea)
                 tbks = ida_tryblks.tryblks_t()
-                r = ida_range.range_t(func.start_ea, func.end_ea)
+                r = ida_range.range_t(func_info.start_ea, func_info.end_ea)
                 ida_tryblks.get_tryblks(tbks, r)
 
                 seh_info = HexraysMarkSEHHook.parse_seh_info(tbks)
@@ -119,9 +121,10 @@ class HexraysMarkSEHHook(ida_hexrays.Hexrays_Hooks):
         if not self.enable or not self.active:
             return 0
 
-        func = idaapi.get_func(cfunc.entry_ea)
+        func_info = ida_funcs.func_entry_info_t()
+        ida_funcs.get_func_entry_info(func_info, cfunc.entry_ea)
         tbks = ida_tryblks.tryblks_t()
-        r = ida_range.range_t(func.start_ea, func.end_ea)
+        r = ida_range.range_t(func_info.start_ea, func_info.end_ea)
         ida_tryblks.get_tryblks(tbks, r)
 
         seh_info = self.parse_seh_info(tbks)

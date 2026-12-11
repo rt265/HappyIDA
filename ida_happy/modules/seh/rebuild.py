@@ -1,4 +1,5 @@
 import idaapi
+import ida_funcs
 import ida_hexrays
 import ida_kernwin
 import ida_tryblks
@@ -44,10 +45,11 @@ class HexraysRebuildSEHHook(ida_hexrays.Hexrays_Hooks):
         return 0
 
     def gather_seh_info(self, mba, fc, reachable_blocks):
-        func = idaapi.get_func(mba.entry_ea)
+        func_info = ida_funcs.func_entry_info_t()
+        ida_funcs.get_func_entry_info(func_info, mba.entry_ea)
 
         tbks = ida_tryblks.tryblks_t()
-        r = ida_range.range_t(func.start_ea, func.end_ea)
+        r = ida_range.range_t(func_info.start_ea, func_info.end_ea)
         ida_tryblks.get_tryblks(tbks, r)
 
         blk_idx_map = {}
@@ -101,10 +103,11 @@ class HexraysRebuildSEHHook(ida_hexrays.Hexrays_Hooks):
                 self.seh_list.append((try_start, try_end, eh_start_list[0]))
 
     def insert_catch_block(self, mba: ida_hexrays.mba_t):
-        func = idaapi.get_func(mba.entry_ea)
+        func_info = ida_funcs.func_entry_info_t()
+        ida_funcs.get_func_entry_info(func_info, mba.entry_ea)
         tbks = ida_tryblks.tryblks_t()
 
-        r = ida_range.range_t(func.start_ea, func.end_ea)
+        r = ida_range.range_t(func_info.start_ea, func_info.end_ea)
         ida_tryblks.get_tryblks(tbks, r)
 
         bb_start_map = {}

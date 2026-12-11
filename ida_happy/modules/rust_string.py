@@ -21,16 +21,19 @@ class HexraysRustStringHook(ida_hexrays.Hexrays_Hooks):
         if ea != idc.BADADDR:
             return True
 
-        segment = (
-            ida_segment.get_segm_by_name(".rodata")
-            or ida_segment.get_segm_by_name(".rdata")
-            or ida_segment.get_segm_by_name("__const")
-        )
-        if segment:
-            start = segment.start_ea
-            end = segment.end_ea
+        segment_ea = idc.BADADDR
+        for name in (".rodata", ".rdata", "__const"):
+            segment_ea = ida_segment.get_segment_ea_by_name(name)
+            if segment_ea != idc.BADADDR:
+                break
 
-            ea = ida_bytes.find_bytes(b'rustc-', start, end - start)
+        if segment_ea != idc.BADADDR:
+            segment_info = ida_segment.segment_info_t()
+            if not ida_segment.get_segment_info(segment_info, segment_ea):
+                return False
+
+            ea = ida_bytes.find_bytes(b'rustc-', segment_info.start_ea,
+                                      segment_info.end_ea - segment_info.start_ea)
             return ea != idc.BADADDR
 
         return False

@@ -52,8 +52,7 @@ class HexraysLabelNameSyncHook(ida_hexrays.Hexrays_Hooks):
         else:
             # NOTE: when working with large IDBs,
             # we often can't get type information without decompiling functions first.
-            func = idaapi.get_func(func_ea)
-            ida_hexrays.decompile_func(func)
+            ida_hexrays.decompile_function(func_ea)
 
             tif = ida_typeinf.tinfo_t()
             if not idaapi.get_tinfo(tif, func_ea):

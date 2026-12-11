@@ -1,5 +1,6 @@
 import idaapi
 import idc
+import ida_funcs
 import ida_hexrays
 import ida_typeinf
 import ida_kernwin
@@ -39,10 +40,10 @@ class HexraysLabelTypeSyncHook(ida_hexrays.Hexrays_Hooks):
         # CASE: (type)var
         if (e.op == ida_hexrays.cot_cast and
             e.x and e.x.op == ida_hexrays.cot_var):
-            func = idaapi.get_func(idaapi.get_screen_ea())
+            func_ea = ida_funcs.get_func_start(idaapi.get_screen_ea())
             lvar = vdui.cfunc.lvars[e.x.v.idx]
 
-            self.retype_pseudocode_var(func.start_ea, lvar.name, e.type)
+            self.retype_pseudocode_var(func_ea, lvar.name, e.type)
             vdui.refresh_view(True)
             return HandleStatus.HANDLED
 
