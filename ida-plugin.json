@@ -119,6 +119,96 @@
         "documentation": "Enable seh rebuild",
         "prompt": false,
         "required": true
+      },
+      {
+        "key": "enable_copy_fo",
+        "type": "boolean",
+        "default": true,
+        "name": "Enable Copy FO",
+        "documentation": "Enable copy file offset",
+        "prompt": false,
+        "required": true
+      },
+      {
+        "key": "enable_goto_clipboard",
+        "type": "boolean",
+        "default": true,
+        "name": "Enable Goto Clipboard",
+        "documentation": "Enable jumping to clipboard address",
+        "prompt": false,
+        "required": true
+      },
+      {
+        "key": "enable_copy_rva",
+        "type": "boolean",
+        "default": true,
+        "name": "Enable Copy RVA",
+        "documentation": "Enable copy RVA",
+        "prompt": false,
+        "required": true
+      },
+      {
+        "key": "enable_dump_as",
+        "type": "boolean",
+        "default": true,
+        "name": "Enable Dump As",
+        "documentation": "Enable dumping selection in various formats",
+        "prompt": false,
+        "required": true
+      },
+      {
+        "key": "enable_xor",
+        "type": "boolean",
+        "default": true,
+        "name": "Enable XOR Data",
+        "documentation": "Enable xored data extraction",
+        "prompt": false,
+        "required": true
+      },
+      {
+        "key": "enable_fill_nop",
+        "type": "boolean",
+        "default": true,
+        "name": "Enable Fill NOP",
+        "documentation": "Enable filling selection with NOPs",
+        "prompt": false,
+        "required": true
+      },
+      {
+        "key": "enable_paste_data",
+        "type": "boolean",
+        "default": true,
+        "name": "Enable Paste Data",
+        "documentation": "Enable pasting hex, base64 or ASCII data",
+        "prompt": false,
+        "required": true
+      },
+      {
+        "key": "enable_dumper",
+        "type": "boolean",
+        "default": true,
+        "name": "Enable Lazy Dumper",
+        "documentation": "Enable dumping selected bytes to file",
+        "prompt": false,
+        "required": true
+      },
+      {
+        "key": "enable_jumper",
+        "type": "boolean",
+        "default": true,
+        "name": "Enable Lazy Jumper",
+        "documentation": "Enable jumping by rebased address",
+        "prompt": false,
+        "required": true
+      },
+      {
+        "key": "enable_format_scan",
+        "type": "boolean",
+        "default": true,
+        "name": "Enable Format String Scan",
+        "documentation": "Enable scanning format string vulnerabilities",
+        "prompt": false,
+        "required": true
       }
     ]
   }

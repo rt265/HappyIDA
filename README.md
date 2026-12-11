@@ -54,6 +54,16 @@ $ hcli plugin config HappyIDA list
  enable_rust_string      true (default)     Enable rust string
  enable_seh_highlight    true (default)     Enable seh highlight
  enable_seh_rebuild      true (default)     Enable seh rebuild
+ enable_copy_fo          true (default)     Enable copy file offset
+ enable_goto_clipboard   true (default)     Enable jumping to clipboard address
+ enable_copy_rva         true (default)     Enable copy RVA
+ enable_dump_as          true (default)     Enable dumping selection in various formats
+ enable_xor              true (default)     Enable xored data extraction
+ enable_fill_nop         true (default)     Enable filling selection with NOPs
+ enable_paste_data       true (default)     Enable pasting hex, base64 or ASCII data
+ enable_dumper           true (default)     Enable dumping selected bytes to file
+ enable_jumper           true (default)     Enable jumping by rebased address
+ enable_format_scan      true (default)     Enable scanning format string vulnerabilities
 ```
 
 To set a configuration value:

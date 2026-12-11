@@ -59,20 +59,40 @@ class HappyIDAPlugin(idaapi.plugin_t):
         self.registered_actions = []
         self.registered_hx_actions = []
 
+        enable_copy_fo = get_current_plugin_setting("enable_copy_fo")
+        enable_goto_clipboard = get_current_plugin_setting("enable_goto_clipboard")
+        enable_copy_rva = get_current_plugin_setting("enable_copy_rva")
+        enable_dump_as = get_current_plugin_setting("enable_dump_as")
+        enable_xor = get_current_plugin_setting("enable_xor")
+        enable_fill_nop = get_current_plugin_setting("enable_fill_nop")
+        enable_paste_data = get_current_plugin_setting("enable_paste_data")
+        enable_dumper = get_current_plugin_setting("enable_dumper")
+        enable_jumper = get_current_plugin_setting("enable_jumper")
+        enable_format_scan = get_current_plugin_setting("enable_format_scan")
+
         actions = [
             idaapi.action_desc_t(CopyEAAction.ACTION_NAME, "Copy address", CopyEAAction(), "W"),
-            idaapi.action_desc_t(CopyFOAction.ACTION_NAME, "Copy FO", CopyFOAction(), "Shift-W"),
-            idaapi.action_desc_t(GotoClipboardEAAction.ACTION_NAME, "Goto clipboard EA", GotoClipboardEAAction(), "Shift-G"),
-            idaapi.action_desc_t(GotoClipboardFOAction.ACTION_NAME, "Goto clipboard FO", GotoClipboardFOAction(), "Ctrl-Shift-G"),
-            idaapi.action_desc_t(CopyRVAAction.ACTION_NAME, "Copy RVA", CopyRVAAction()),
-            idaapi.action_desc_t(XorDataAction.ACTION_NAME, "Get xored data", XorDataAction()),
-            idaapi.action_desc_t(FillNopAction.ACTION_NAME, "Fill with NOPs", FillNopAction()),
-            idaapi.action_desc_t(PasteDataAction.ACTION_NAME, "Paste Data", PasteDataAction()),
-            idaapi.action_desc_t(DumperAction.ACTION_NAME, "Lazy Dumper", DumperAction()),
-            idaapi.action_desc_t(JumperAction.ACTION_NAME, "Lazy Jumper", JumperAction()),
         ]
-        for index, label in enumerate(DUMP_FORMAT_LABELS):
-            actions.append(idaapi.action_desc_t(DumpAsAction.action_name(index), label, DumpAsAction(index)))
+        if enable_copy_fo:
+            actions.append(idaapi.action_desc_t(CopyFOAction.ACTION_NAME, "Copy FO", CopyFOAction(), "Shift-W"))
+        if enable_goto_clipboard:
+            actions.append(idaapi.action_desc_t(GotoClipboardEAAction.ACTION_NAME, "Goto clipboard EA", GotoClipboardEAAction(), "Shift-G"))
+            actions.append(idaapi.action_desc_t(GotoClipboardFOAction.ACTION_NAME, "Goto clipboard FO", GotoClipboardFOAction(), "Ctrl-Shift-G"))
+        if enable_copy_rva:
+            actions.append(idaapi.action_desc_t(CopyRVAAction.ACTION_NAME, "Copy RVA", CopyRVAAction()))
+        if enable_xor:
+            actions.append(idaapi.action_desc_t(XorDataAction.ACTION_NAME, "Get xored data", XorDataAction()))
+        if enable_fill_nop:
+            actions.append(idaapi.action_desc_t(FillNopAction.ACTION_NAME, "Fill with NOPs", FillNopAction()))
+        if enable_paste_data:
+            actions.append(idaapi.action_desc_t(PasteDataAction.ACTION_NAME, "Paste Data", PasteDataAction()))
+        if enable_dumper:
+            actions.append(idaapi.action_desc_t(DumperAction.ACTION_NAME, "Lazy Dumper", DumperAction()))
+        if enable_jumper:
+            actions.append(idaapi.action_desc_t(JumperAction.ACTION_NAME, "Lazy Jumper", JumperAction()))
+        if enable_dump_as:
+            for index, label in enumerate(DUMP_FORMAT_LABELS):
+                actions.append(idaapi.action_desc_t(DumpAsAction.action_name(index), label, DumpAsAction(index)))
 
         for action in actions:
             idaapi.register_action(action)
@@ -95,12 +115,16 @@ class HappyIDAPlugin(idaapi.plugin_t):
                 idaapi.action_desc_t(HexraysPasteTypeAction.ACTION_NAME, "Paste type", HexraysPasteTypeAction(), "Ctrl-Alt-V"),
                 idaapi.action_desc_t(HexraysEditTypeAction.ACTION_NAME, "Edit type", HexraysEditTypeAction(), "E"),
                 idaapi.action_desc_t(HexraysCopyEAAction.ACTION_NAME, "Copy address", HexraysCopyEAAction(), "W"),
-                idaapi.action_desc_t(HexraysCopyFOAction.ACTION_NAME, "Copy FO", HexraysCopyFOAction(), "Shift-W"),
-                idaapi.action_desc_t(HexraysGotoClipboardEAAction.ACTION_NAME, "Goto clipboard EA", HexraysGotoClipboardEAAction(), "Shift-G"),
-                idaapi.action_desc_t(HexraysGotoClipboardFOAction.ACTION_NAME, "Goto clipboard FO", HexraysGotoClipboardFOAction(), "Ctrl-Shift-G"),
                 idaapi.action_desc_t(HexraysToggleParamLabelAction.ACTION_NAME, "Toggle parameter label", HexraysToggleParamLabelAction(), "`"),
-                idaapi.action_desc_t(FormatScanAction.ACTION_NAME, "Scan format string vulnerabilities", FormatScanAction()),
             ]
+            if enable_copy_fo:
+                hx_actions.append(idaapi.action_desc_t(HexraysCopyFOAction.ACTION_NAME, "Copy FO", HexraysCopyFOAction(), "Shift-W"))
+            if enable_goto_clipboard:
+                hx_actions.append(idaapi.action_desc_t(HexraysGotoClipboardEAAction.ACTION_NAME, "Goto clipboard EA", HexraysGotoClipboardEAAction(), "Shift-G"))
+                hx_actions.append(idaapi.action_desc_t(HexraysGotoClipboardFOAction.ACTION_NAME, "Goto clipboard FO", HexraysGotoClipboardFOAction(), "Ctrl-Shift-G"))
+            if enable_format_scan:
+                hx_actions.append(idaapi.action_desc_t(FormatScanAction.ACTION_NAME, "Scan format string vulnerabilities", FormatScanAction()))
+
             for action in hx_actions:
                 idaapi.register_action(action)
                 self.registered_hx_actions.append(action.name)
@@ -130,7 +154,25 @@ class HappyIDAPlugin(idaapi.plugin_t):
 
             self.hexrays_inited = True
 
-        self.disasm_popup_hook = DisasmPopupHook(FormatScanAction.ACTION_NAME if self.hexrays_inited else None)
+        popup_actions = set()
+        if enable_xor:
+            popup_actions.add(XorDataAction.ACTION_NAME)
+        if enable_fill_nop:
+            popup_actions.add(FillNopAction.ACTION_NAME)
+        if enable_paste_data:
+            popup_actions.add(PasteDataAction.ACTION_NAME)
+        if enable_dumper:
+            popup_actions.add(DumperAction.ACTION_NAME)
+        if enable_jumper:
+            popup_actions.add(JumperAction.ACTION_NAME)
+        if enable_copy_rva:
+            popup_actions.add(CopyRVAAction.ACTION_NAME)
+        if enable_dump_as:
+            popup_actions.update(DumpAsAction.action_name(index) for index in range(len(DUMP_FORMAT_LABELS)))
+        if self.hexrays_inited and enable_format_scan:
+            popup_actions.add(FormatScanAction.ACTION_NAME)
+
+        self.disasm_popup_hook = DisasmPopupHook(popup_actions)
         self.disasm_popup_hook.hook()
 
         info('Plugin initialized')
